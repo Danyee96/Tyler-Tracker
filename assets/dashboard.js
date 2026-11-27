@@ -40,10 +40,18 @@
     document.getElementById('chips').innerHTML = FILTERS.map(function (f) {
       var n = list.filter(f.test).length;
       if (!n && f.k !== 'all' && f.k !== state.filter && (f.k === 'off' || f.k === 'new' || f.k === 'needs')) return '';
-      return '<button type="button" role="tab" class="chip' + (state.filter === f.k ? ' on' : '') + (f.warn && n ? ' warn' : '') + '" data-f="' + f.k + '">' + esc(f.label) + ' <i>' + n + '</i></button>';
+      return '<button type="button" aria-pressed="' + (state.filter === f.k) + '" class="chip' + (state.filter === f.k ? ' on' : '') + (f.warn && n ? ' warn' : '') + '" data-f="' + f.k + '">' + esc(f.label) + ' <i>' + n + '</i></button>';
     }).join('');
     document.querySelectorAll('#chips .chip').forEach(function (b) {
-      b.addEventListener('click', function () { state.filter = this.dataset.f; renderChips(); renderGrid(); });
+      b.addEventListener('click', function () {
+        state.filter = this.dataset.f;
+        document.querySelectorAll('#chips .chip').forEach(function (chip) {
+          var active = chip.dataset.f === state.filter;
+          chip.classList.toggle('on', active);
+          chip.setAttribute('aria-pressed', String(active));
+        });
+        renderGrid();
+      });
     });
   }
 
@@ -145,7 +153,12 @@
       return f.test(c) && (!state.q || (c.name + ' ' + c.email + ' ' + (c.handle || '') + ' ' + (c.niche || '')).toLowerCase().indexOf(state.q) > -1);
     }));
     var box = document.getElementById('grid');
-    document.querySelectorAll('.seg [data-view]').forEach(function (b) { b.classList.toggle('on', b.dataset.view === state.view); });
+    document.getElementById('creator-count').textContent = shown.length + ' of ' + list.length + ' shown';
+    document.querySelectorAll('.seg [data-view]').forEach(function (b) {
+      var active = b.dataset.view === state.view;
+      b.classList.toggle('on', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
     document.getElementById('sort').value = state.sort;
 
     if (!list.length) {

@@ -22,25 +22,26 @@ function page_header(string $title, string $active = '', bool $bare = false): vo
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/app.css?v=<?= $v ?>">
 </head>
-<body data-chat-page="<?= basename($_SERVER['SCRIPT_NAME']??'')==='assistant.php'?'1':'0' ?>" data-assistant-user="<?= $u ? (int)$u['id'] : 0 ?>" class="<?= $bare ? 'bare' : '' ?>">
+<body data-chat-page="<?= basename($_SERVER['SCRIPT_NAME']??'')==='assistant.php'?'1':'0' ?>" data-assistant-user="<?= $u ? (int)$u['id'] : 0 ?>" class="<?= $bare ? 'bare' : ($u ? 'signed-in' : '') ?>">
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <?php if ($u): ?>
 <header class="nav">
   <div class="nav-in">
     <a class="brand" href="index.php"><img class="brand-logo" src="assets/tyler-hill-logo.png?v=<?= $v ?>" alt="<?= e($app) ?>" width="323" height="113"></a>
-    <nav class="links">
+    <nav class="links" aria-label="Main navigation">
       <?php if (is_staff($u)): ?>
-        <a href="dashboard.php" class="<?= $active === 'dashboard' ? 'on' : '' ?>"><?= icon('grid') ?><span>Dashboard</span></a>
+        <a href="dashboard.php" class="<?= $active === 'dashboard' ? 'on' : '' ?>" <?= $active === 'dashboard' ? 'aria-current="page"' : '' ?>><?= icon('grid') ?><span>Dashboard</span></a>
       <?php else: ?>
-        <a href="creator.php" class="<?= $active === 'tracker' ? 'on' : '' ?>"><?= icon('target') ?><span>My Tracker</span></a>
+        <a href="creator.php" class="<?= $active === 'tracker' ? 'on' : '' ?>" <?= $active === 'tracker' ? 'aria-current="page"' : '' ?>><?= icon('target') ?><span>My Tracker</span></a>
       <?php endif; ?>
       <?php if ($u['role'] === 'superadmin'): ?>
-        <a href="users.php" class="<?= $active === 'users' ? 'on' : '' ?>"><?= icon('users') ?><span>Users</span></a>
+        <a href="users.php" class="<?= $active === 'users' ? 'on' : '' ?>" <?= $active === 'users' ? 'aria-current="page"' : '' ?>><?= icon('users') ?><span>Users</span></a>
       <?php endif; ?>
 
-      <?php if(assistant_local()):?><a href="assistant.php" class="<?= $active==='assistant'?'on':'' ?>"><?= icon('chat') ?><span>Chats</span></a><?php endif;?>
+      <?php if(assistant_local()):?><a href="assistant.php" class="<?= $active==='assistant'?'on':'' ?>" <?= $active==='assistant'?'aria-current="page"':'' ?>><?= icon('chat') ?><span>Chats</span></a><?php endif;?>
     </nav>
     <div class="me">
-      <a class="me-link <?= $active === 'account' ? 'on' : '' ?>" href="account.php" title="Your account">
+      <a class="me-link <?= $active === 'account' ? 'on' : '' ?>" href="account.php" aria-label="Your account" title="Your account" <?= $active === 'account' ? 'aria-current="page"' : '' ?>>
         <?= avatar($u, 'sm') ?>
         <span class="me-txt"><b><?= e($u['name']) ?></b><small><?= e(role_label($u['role'])) ?></small></span>
       </a>
@@ -49,7 +50,7 @@ function page_header(string $title, string $active = '', bool $bare = false): vo
   </div>
 </header>
 <?php endif; ?>
-<main class="page"><div class="in">
+<main class="page" id="main-content" tabindex="-1"><div class="in">
 <?php if ($u && !empty($_SESSION['impersonation'])): ?>
 <div class="impersonation-banner" role="status"><span><?= icon('eye') ?>You are logged in as <strong><?= e($u['name']) ?></strong>.</span><form method="post" action="impersonate.php"><?= csrf_field() ?><input type="hidden" name="action" value="stop"><button class="btn sm" type="submit"><?= icon('back') ?>Return to admin account</button></form></div>
 <?php endif; ?>

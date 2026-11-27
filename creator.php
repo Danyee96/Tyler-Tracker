@@ -103,7 +103,7 @@ page_header($creator['name'], $isSelf ? 'tracker' : 'dashboard');
 <section class="sec"><div class="section-h"><h2>Social channels</h2><a class="btn sm" href="social.php?id=<?= $cid ?>">Manage channels</a></div><div class="social-grid" id="social-channels" data-cid="<?= $cid ?>" data-manage="0"><?php $channels=social_accounts($cid);foreach($channels as $channel)social_card($channel);if(!$channels):?><p class="hint">No social channels linked yet.</p><?php endif;?></div></section>
 <?php page_footer(['social.js']);exit;} ?>
 <?php if($monthBoard['vision']):?><div class="note-bar info"><strong>This month’s focus</strong><span><?= e($monthBoard['vision']) ?></span></div><?php endif;?>
-<nav class="subnav" id="subnav">
+<nav class="subnav" id="subnav" aria-label="Monthly tracker sections">
   <div class="subnav-in">
     <a href="#overview" class="on">Monthly goals</a>
     <a href="#numbers">Numbers</a>
@@ -111,6 +111,7 @@ page_header($creator['name'], $isSelf ? 'tracker' : 'dashboard');
     <a href="#feedback">Feedback<span class="cnt" id="fbcount"></span></a>
     <a href="#trends">Trends</a>
     <a href="#meetings">Meetings</a>
+    <a href="#social">Social</a>
     <span class="savestate" id="savestate" aria-live="polite"></span>
   </div>
   <?php if (is_staff($u)): ?>
