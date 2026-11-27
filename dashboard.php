@@ -41,11 +41,22 @@ page_header($title, $view, false, $month);
   </div>
   <?php if (!$topCreators): ?><p class="empty">No active creators yet.</p><?php else: ?>
   <ol class="top-creators-grid">
-    <?php foreach (array_slice($topCreators, 0, 4) as $card): ?>
+    <?php foreach (array_slice($topCreators, 0, 4) as $rank => $card):
+        $progress = (int)$card['overall'];
+    ?>
     <li><a class="panel top-creator" href="<?= e($card['url']) ?>&amp;view=monthly">
-      <?= avatar($card, 'sm') ?>
-      <span class="top-creator-name"><strong><?= e($card['name']) ?></strong><small><?= e($card['current']['label']) ?></small></span>
-      <span class="top-creator-progress" aria-label="<?= (int)$card['overall'] ?> percent roadmap progress"><?= (int)$card['overall'] ?>%</span>
+      <span class="top-creator-head">
+        <?= avatar($card, 'lg') ?>
+        <span class="top-creator-rank">#<?= $rank + 1 ?></span>
+      </span>
+      <span class="top-creator-name"><strong><?= e($card['name']) ?></strong>
+        <?php if ($card['handle'] || $card['niche']): ?>
+        <small><?= e(implode(' · ', array_filter([$card['handle'], $card['niche']]))) ?></small>
+        <?php endif; ?>
+      </span>
+      <span class="top-creator-progress"><span><?= e($card['current']['label']) ?></span><strong><?= $progress ?>%</strong></span>
+      <span class="top-creator-track" aria-hidden="true"><span style="width:<?= $progress ?>%"></span></span>
+      <span class="top-creator-link">Open tracker <?= icon('arrow') ?></span>
     </a></li>
     <?php endforeach; ?>
   </ol>
