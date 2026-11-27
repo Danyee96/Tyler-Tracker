@@ -28,6 +28,9 @@
     return '<div class="kpi"><div class="kpi-l">' + I(ic) + label + '</div><div class="kpi-v">' + val + '</div><div class="kpi-s">' + foot + '</div></div>';
   }
 
+  if (document.getElementById('kpis')) renderKpis();
+  if (!document.getElementById('grid')) return;
+
   /* ---------- filter chips ---------- */
   var FILTERS = [{ k: 'all', label: 'All', test: function (c) { return true; } },
     { k: 'needs', label: 'Needs update', test: needs, warn: true }]
@@ -35,6 +38,9 @@
     .concat([{ k: 'done', label: 'Complete', test: function (c) { return c.active && c.current.k === 'done'; } },
       { k: 'new', label: 'Not started', test: function (c) { return c.active && c.current.k === 'new'; } },
       { k: 'off', label: 'Disabled', test: function (c) { return !c.active; } }]);
+
+  var requestedFilter = new URLSearchParams(location.search).get('filter');
+  if (FILTERS.some(function (filter) { return filter.k === requestedFilter; })) state.filter = requestedFilter;
 
   function renderChips() {
     document.getElementById('chips').innerHTML = FILTERS.map(function (f) {
@@ -205,18 +211,6 @@
     box.querySelectorAll('.dashboard-creator-card').forEach(function(card){card.addEventListener('click',function(event){if(!event.target.closest('a,button,input,select,textarea,summary,details'))location.href=list[+card.dataset.i].url;});});
   }
 
-  /* ---------- activity feed ---------- */
-  function renderFeed() {
-    var box = document.getElementById('feed');
-    if (!D.feed.length) { box.innerHTML = '<div class="empty small">Nothing yet — updates from creators and the team show up here.</div>'; return; }
-    box.innerHTML = D.feed.map(function (a) {
-      return '<div class="fi"><span class="fdot ' + (a.self ? 'c' : 't') + '"></span><div class="ft"><b>' + esc(a.actor) + '</b> ' + esc(a.text) +
-        (a.self ? '' : ' <span class="muted">for</span> <a href="creator.php?id=' + a.creatorId + (a.month ? '&m=' + a.month : '') + '">' + esc(a.creator) + '</a>') +
-        (a.self && a.month ? ' <a class="muted" href="creator.php?id=' + a.creatorId + '&m=' + a.month + '">' + I('arrow') + '</a>' : '') +
-        '</div><span class="fa">' + esc(a.ago) + '</span></div>';
-    }).join('');
-  }
-
   /* ---------- toolbar ---------- */
   document.getElementById('search').addEventListener('input', function () { state.q = this.value.trim().toLowerCase(); renderGrid(); });
   document.getElementById('sort').addEventListener('change', function () { state.sort = this.value; persist(); renderGrid(); });
@@ -224,5 +218,5 @@
     b.addEventListener('click', function () { state.view = this.dataset.view; persist(); renderGrid(); });
   });
 
-  renderKpis(); renderChips(); renderGrid(); renderFeed();
+  renderChips(); renderGrid();
 })();

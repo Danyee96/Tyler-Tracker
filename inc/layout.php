@@ -1,7 +1,7 @@
 <?php
 defined('FL') or exit;
 
-function page_header(string $title, string $active = '', bool $bare = false): void
+function page_header(string $title, string $active = '', bool $bare = false, ?string $navMonth = null): void
 {
     global $CONFIG;
     $u = $bare ? null : current_user();
@@ -30,7 +30,13 @@ function page_header(string $title, string $active = '', bool $bare = false): vo
     <a class="brand" href="index.php"><img class="brand-logo" src="assets/tyler-hill-logo.png?v=<?= $v ?>" alt="<?= e($app) ?>" width="323" height="113"></a>
     <nav class="links" aria-label="Main navigation">
       <?php if (is_staff($u)): ?>
-        <a href="dashboard.php" class="<?= $active === 'dashboard' ? 'on' : '' ?>" <?= $active === 'dashboard' ? 'aria-current="page"' : '' ?>><?= icon('grid') ?><span>Dashboard</span></a>
+        <?php foreach (['dashboard' => ['Dashboard', 'grid'], 'creators' => ['All Creators', 'users'], 'activity' => ['Recent Activity', 'pulse']] as $navView => [$navLabel, $navIcon]):
+            $params = $navView === 'dashboard' ? [] : ['view' => $navView];
+            if ($navMonth && $navView !== 'activity') $params['m'] = $navMonth;
+            $href = 'dashboard.php' . ($params ? '?' . http_build_query($params) : '');
+        ?>
+        <a href="<?= e($href) ?>" <?= $active === $navView ? 'class="on" aria-current="page"' : '' ?>><?= icon($navIcon) ?><span><?= e($navLabel) ?></span></a>
+        <?php endforeach; ?>
       <?php else: ?>
         <a href="creator.php" class="<?= $active === 'tracker' ? 'on' : '' ?>" <?= $active === 'tracker' ? 'aria-current="page"' : '' ?>><?= icon('target') ?><span>My Tracker</span></a>
       <?php endif; ?>
