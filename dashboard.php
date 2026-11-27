@@ -26,10 +26,31 @@ page_header($title, $view, false, $month);
 
 <?php if ($view === 'dashboard'):
     $pending = array_values(array_filter($data['cards'], fn($card) => $card['active'] && !$card['logged']));
+    $topCreators = array_values(array_filter($data['cards'], fn($card) => $card['active']));
+    usort($topCreators, fn($a, $b) => ($b['overall'] <=> $a['overall'])
+        ?: (($b['rev'] ?? -1) <=> ($a['rev'] ?? -1))
+        ?: strcasecmp($a['name'], $b['name']));
     $kpi = $data['kpi'];
     $rate = $kpi['active'] ? round($kpi['logged'] / $kpi['active'] * 100) : 0;
 ?>
 <section class="kpis overview-kpis" id="kpis" aria-label="Month summary"></section>
+<section class="top-creators" aria-labelledby="top-creators-title">
+  <div class="overview-panel-heading">
+    <div><h2 id="top-creators-title">Top Creators</h2><p class="sub">Ranked by roadmap progress for <?= e(month_name($month)) ?>.</p></div>
+    <a class="btn ghost sm" href="dashboard.php?view=creators&amp;<?= e($monthQuery) ?>">All Creators <?= icon('arrow') ?></a>
+  </div>
+  <?php if (!$topCreators): ?><p class="empty">No active creators yet.</p><?php else: ?>
+  <ol class="top-creators-grid">
+    <?php foreach (array_slice($topCreators, 0, 4) as $card): ?>
+    <li><a class="panel top-creator" href="<?= e($card['url']) ?>&amp;view=monthly">
+      <?= avatar($card, 'sm') ?>
+      <span class="top-creator-name"><strong><?= e($card['name']) ?></strong><small><?= e($card['current']['label']) ?></small></span>
+      <span class="top-creator-progress" aria-label="<?= (int)$card['overall'] ?> percent roadmap progress"><?= (int)$card['overall'] ?>%</span>
+    </a></li>
+    <?php endforeach; ?>
+  </ol>
+  <?php endif; ?>
+</section>
 <div class="overview-panels">
   <section class="panel overview-attention" aria-labelledby="attention-title">
     <div class="overview-panel-heading">
