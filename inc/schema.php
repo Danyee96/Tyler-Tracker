@@ -1,7 +1,8 @@
 <?php
 defined('FL') or exit;
+require_once __DIR__ . '/social-content.php';
 
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 9;
 
 /** Full table definitions (safe to re-run: CREATE ... IF NOT EXISTS). */
 function schema_statements(bool $sqlite): array
@@ -182,10 +183,13 @@ function column_exists(string $t, string $c): bool
 function migrate(): void
 {
     $sqlite = is_sqlite();
-    foreach (array_merge(schema_statements($sqlite), plan_schema($sqlite), social_schema($sqlite), meeting_schema($sqlite)) as $sql) db()->exec($sql);
+    foreach (array_merge(schema_statements($sqlite), plan_schema($sqlite), social_schema($sqlite), social_content_schema($sqlite), meeting_schema($sqlite)) as $sql) db()->exec($sql);
     $add = ['handle' => 'VARCHAR(120) NULL', 'niche' => 'VARCHAR(120) NULL', 'channel_url' => 'VARCHAR(255) NULL', 'start_month' => 'CHAR(7) NULL'];
     foreach ($add as $col => $def) {
         if (!column_exists('users', $col)) db()->exec("ALTER TABLE users ADD COLUMN $col " . ($sqlite ? 'TEXT NULL' : $def));
+    }
+    if (!column_exists('social_content', 'thumbnail_url')) {
+        db()->exec('ALTER TABLE social_content ADD COLUMN thumbnail_url TEXT NULL');
     }
     upsert('meta', ['k'], ['k' => 'schema_version', 'v' => (string)SCHEMA_VERSION]);
 }

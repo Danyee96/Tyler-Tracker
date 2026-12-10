@@ -14,9 +14,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $_SESSION['fails'] = $_SESSION['fails'] ?? 0;
     if ($_SESSION['fails'] >= 5) sleep(min(5, $_SESSION['fails'] - 4));
 
-    $row = $email ? q('SELECT id, password_hash, is_active FROM users WHERE email=?', [$email])->fetch() : null;
+    $row = $email ? q('SELECT id, password_hash, is_active, role FROM users WHERE email=?', [$email])->fetch() : null;
     if ($row && password_verify($pass, $row['password_hash'])) {
-        if ((int)$row['is_active'] !== 1) {
+        if ((int)$row['is_active'] !== 1 || (personal_accounts_mode() && !is_staff($row))) {
             $error = 'This account is disabled. Contact your Tyler Hill admin.';
         } else {
             session_regenerate_id(true);
@@ -41,19 +41,24 @@ page_header('Log in', '', true);
     <aside class="auth-brand">
       <a class="brand" href="index.php" aria-label="Tyler Hill home"><img class="brand-logo" src="assets/tyler-hill-logo.png?v=<?= FL_VERSION ?>" alt="Tyler Hill" width="323" height="113"></a>
       <div>
+        <?php if (personal_accounts_mode()): ?>
+        <h2>Tyler Hill Dashboard</h2>
+        <p>Track audience growth across Tyler’s personal accounts.</p>
+        <?php else: ?>
         <h2>From content to a real creator business.</h2>
         <ul class="auth-points">
           <li><?= icon('layers') ?><span>Your four-phase roadmap, step by step</span></li>
           <li><?= icon('trend') ?><span>Monthly revenue and subscriber trends</span></li>
           <li><?= icon('chat') ?><span>Feedback from the Tyler Hill team in one place</span></li>
         </ul>
+        <?php endif; ?>
       </div>
       <div class="auth-glow" aria-hidden="true"></div>
     </aside>
     <div class="auth-card">
-      <p class="eyebrow">Creator Management</p>
+      <p class="eyebrow"><?= personal_accounts_mode() ? 'Tyler Hill' : 'Creator Management' ?></p>
       <h1>Welcome back</h1>
-      <p class="auth-sub">Log in to see your roadmap and monthly progress.</p>
+      <p class="auth-sub"><?= personal_accounts_mode() ? 'Log in to view Personal Accounts.' : 'Log in to see your roadmap and monthly progress.' ?></p>
       <?php if ($error): ?><div class="flash err"><?= icon('x') ?><span><?= e($error) ?></span></div><?php endif; ?>
       <form method="post" class="form">
         <?= csrf_field() ?>

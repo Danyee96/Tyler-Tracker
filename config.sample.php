@@ -17,10 +17,16 @@ return [
     ],
 
     // Optional: keep the real token in config.local.php (Git-ignored).
-    'apify' => ['token' => '', 'refresh_hours' => 24, 'max_run_cost_usd' => 0.05],
+    'apify' => ['token' => '', 'refresh_hours' => 24, 'max_run_cost_usd' => 0.05, 'content_max_run_cost_usd' => 0.10],
+
+    // Optional read-only link to the live TA Toolkit. Keep the real token in config.local.php.
+    'ta_toolkit' => ['token' => '', 'viewer_email' => ''],
 
     // Super Admin account settings can store a private key and enable live access.
     'grok' => ['enabled'=>false, 'allow_remote'=>false, 'api_key'=>'', 'model'=>'grok-4.7'],
+
+    // Open the Personal Accounts workspace. Set false to restore the client tracker.
+    'personal_accounts_mode' => true,
 
     'app_name' => 'Tyler Hill Creator Tracker',
     'timezone' => 'Asia/Karachi',

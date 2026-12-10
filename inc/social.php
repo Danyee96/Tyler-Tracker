@@ -92,7 +92,7 @@ function apify_request(string $method, string $path, ?array $body = null, array 
 {
     $token = trim((string)(social_config()['token'] ?? ''));
     if ($token === '') throw new RuntimeException('Automatic stats are not configured. Ask your admin to connect Apify.');
-    if (!preg_match('~^/(acts/[A-Za-z0-9_\~.-]+/runs|actor-runs/[A-Za-z0-9_-]+(?:/abort)?|datasets/[A-Za-z0-9_-]+/items)$~', $path)) throw new RuntimeException('Invalid provider request.');
+    if (!($method === 'GET' && $path === '/users/me') && !preg_match('~^/(acts/[A-Za-z0-9_\~.-]+/runs|actor-runs/[A-Za-z0-9_-]+(?:/abort)?|datasets/[A-Za-z0-9_-]+/items)$~', $path)) throw new RuntimeException('Invalid provider request.');
     $url = 'https://api.apify.com/v2' . $path . ($query ? '?' . http_build_query($query) : '');
     // Injectable transport only for isolated integration tests.
     if (isset($GLOBALS['social_test_transport'])) {
@@ -238,11 +238,13 @@ function social_collect(int $id): void
     } finally { q('UPDATE social_accounts SET locked_until=NULL WHERE id=?', [$id]); }
 }
 
-function social_tick(int $limit = 20): int
+function social_tick(int $limit = 20, ?int $owner = null): int
 {
     if (!social_enabled()) throw new RuntimeException('Apify token is not configured.');
     upsert('meta', ['k'], ['k'=>'social_cron_last_run', 'v'=>now()]);
-    $due = q('SELECT s.id, s.run_id FROM social_accounts s JOIN users u ON u.id=s.creator_id WHERE s.is_active=1 AND u.is_active=1 AND u.role=\'creator\' AND s.sync_status<>\'archived\' AND (s.next_sync IS NULL OR s.next_sync<=? OR (s.sync_status=\'pending\' AND s.last_synced IS NULL) OR (s.run_id IS NOT NULL AND s.sync_status=\'syncing\')) ORDER BY s.last_attempt ASC LIMIT ' . max(1, min(100, $limit)), [now()])->fetchAll();
+    $ownerFilter = $owner === null ? '' : ' AND s.creator_id=?';
+    $params = $owner === null ? [now()] : [now(), $owner];
+    $due = q('SELECT s.id, s.run_id FROM social_accounts s JOIN users u ON u.id=s.creator_id WHERE s.is_active=1 AND u.is_active=1 AND u.role=\'creator\' AND s.sync_status<>\'archived\' AND (s.next_sync IS NULL OR s.next_sync<=? OR (s.sync_status=\'pending\' AND s.last_synced IS NULL) OR (s.run_id IS NOT NULL AND s.sync_status=\'syncing\')) ' . $ownerFilter . ' ORDER BY s.last_attempt ASC LIMIT ' . max(1, min(100, $limit)), $params)->fetchAll();
     foreach ($due as $row) { if ($row['run_id']) social_collect((int)$row['id']); else social_start((int)$row['id']); }
     return count($due);
 }

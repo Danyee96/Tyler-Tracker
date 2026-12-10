@@ -11,14 +11,14 @@ function current_user(): ?array
         if (!empty($_SESSION['impersonation'])) {
             $actor = impersonation_actor();
             if (!$actor) {unset($_SESSION['uid'],$_SESSION['impersonation']);return null;}
-            if (!$row || !(int)$row['is_active'] || $row['role']!=='creator' || (int)$row['id']!==(int)$_SESSION['impersonation']['creator_id']) {
+            if (personal_accounts_mode() || !$row || !(int)$row['is_active'] || $row['role']!=='creator' || (int)$row['id']!==(int)$_SESSION['impersonation']['creator_id']) {
                 unset($_SESSION['impersonation']);$_SESSION['uid']=(int)$actor['id'];
                 session_regenerate_id(true);$_SESSION['csrf']=bin2hex(random_bytes(32));
                 flash('The creator session ended. You are back in your admin account.');
                 return $u=$actor;
             }
         }
-        if ($row && (int)$row['is_active'] === 1) $u = $row;
+        if ($row && (int)$row['is_active'] === 1 && (!personal_accounts_mode() || is_staff($row))) $u = $row;
         else unset($_SESSION['uid']);
     }
     return $u;
@@ -86,6 +86,7 @@ function csrf_check(): void
 
 function home_for(array $u): string
 {
+    if (personal_accounts_mode()) return is_staff($u) ? 'personal-accounts.php' : 'login.php';
     return $u['role'] === 'creator' ? 'creator.php' : 'dashboard.php';
 }
 

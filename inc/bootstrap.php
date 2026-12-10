@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 define('FL', true);
-define('FL_VERSION', '3.45');
+define('FL_VERSION', '3.59');
 
 $cfgFile = __DIR__ . '/../config.php';
 if (!file_exists($cfgFile)) {
@@ -15,6 +15,9 @@ if (file_exists($localCfgFile)) {
 }
 require __DIR__.'/grok-settings.php';
 $CONFIG['grok']=array_replace($CONFIG['grok']??[],grok_saved_settings());
+require __DIR__ . '/apify-settings.php';
+$apifyToken = apify_saved_token();
+if ($apifyToken !== '') $CONFIG['apify']['token'] = $apifyToken;
 date_default_timezone_set($CONFIG['timezone'] ?? 'UTC');
 
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
@@ -45,4 +48,8 @@ require __DIR__ . '/assistant.php';
 require __DIR__ . '/layout.php';
 require __DIR__ . '/social-layout.php';
 
+require __DIR__ . '/personal-accounts.php';
+require __DIR__ . '/ta-toolkit.php';
+
 ensure_schema();
+personal_accounts_enforce_routes();

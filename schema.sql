@@ -130,3 +130,41 @@ CREATE TABLE IF NOT EXISTS creator_meetings (
         revision INTEGER NOT NULL DEFAULT 1,
         FOREIGN KEY (creator_id) REFERENCES users(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS social_content_jobs (
+    account_id INT UNSIGNED PRIMARY KEY,
+    run_id VARCHAR(80),
+    locked_until DATETIME,
+    next_check DATETIME,
+    last_synced DATETIME,
+    last_error VARCHAR(255),
+    FOREIGN KEY (account_id) REFERENCES social_accounts(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS social_content (
+    account_id INT UNSIGNED NOT NULL,
+    external_id VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    kind VARCHAR(20) NOT NULL,
+    caption VARCHAR(500) NOT NULL,
+    url VARCHAR(255) NOT NULL,
+    thumbnail_url TEXT,
+    published_at DATETIME,
+    date_precision VARCHAR(12),
+    views BIGINT UNSIGNED,
+    likes BIGINT UNSIGNED,
+    comments BIGINT UNSIGNED,
+    shares BIGINT UNSIGNED,
+    saves BIGINT UNSIGNED,
+    checked_at DATETIME NOT NULL,
+    PRIMARY KEY (account_id, external_id),
+    FOREIGN KEY (account_id) REFERENCES social_accounts(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS social_content_views (
+    account_id INT UNSIGNED NOT NULL,
+    external_id VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    snapshot_date CHAR(10) NOT NULL,
+    views BIGINT UNSIGNED NOT NULL,
+    PRIMARY KEY (account_id, external_id, snapshot_date),
+    FOREIGN KEY (account_id, external_id) REFERENCES social_content(account_id, external_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

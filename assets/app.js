@@ -200,7 +200,7 @@ window.FLU = (function () {
   });
 
   /* tiny sparkline (values may contain nulls) */
-  function spark(vals, w, h, color) {
+  function spark(vals, w, h, color, labels) {
     w = w || 120; h = h || 34; color = color || '#e4bc7c';
     var pts = vals.map(function (v, i) { return v == null ? null : [i, +v]; }).filter(Boolean);
     if (pts.length < 2) return '<span class="spark-empty">Not enough data</span>';
@@ -212,9 +212,12 @@ window.FLU = (function () {
     var area = xy[0][0].toFixed(1) + ',' + h + ' ' + line + ' ' + xy[xy.length - 1][0].toFixed(1) + ',' + h;
     var last = xy[xy.length - 1];
     var gid = 'sg' + Math.random().toString(36).slice(2, 8);
+    var markers = labels ? xy.map(function (p, i) {
+      return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" fill="' + color + '"><title>' + esc(labels[pts[i][0]] || '') + '</title></circle>';
+    }).join('') : '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.6" fill="' + color + '"/>';
     return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".28"/><stop offset="1" stop-color="' + color + '" stop-opacity="0"/></linearGradient></defs>' +
       '<polygon points="' + area + '" fill="url(#' + gid + ')"/><polyline points="' + line + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
-      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.6" fill="' + color + '"/></svg>';
+      markers + '</svg>';
   }
 
   /* progress ring */

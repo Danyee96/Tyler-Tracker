@@ -219,3 +219,29 @@ Super Admins can reveal the configured Apify token under **Account → Social sy
 Creator grid cards start with collapsed **Numbers**, **Destination goals**, **Path & tasks**, and **Social analytics** sections. Numbers includes revenue, subscriber growth, last meeting and its revenue sparkline; expanding Destination goals shows every monthly goal. Expanding Path shows that month’s selected phases, then tasks and arbitrarily nested subtasks with derived percentages and numeric results/targets. The preview is read-only. If no explicit monthly plan exists, the existing full Path remains available.
 
 Task links open the selected month’s tracker and expand the matching phase and ancestor tasks. Clicking a summary never navigates away, while creator names and Open tracker still open the creator directly. List view also includes the expandable Path. Test: `php tests/dashboard-path.php`; browser checks cover compact card height, nested expansion, month focus, 60% results, deep links, list interactions and mobile layout.
+
+## TA Toolkit module
+
+The **TA Toolkit** menu reads the live Toolkit through a read-only bridge. Deploy the updated Master Dashboard and TA Social code to their respective sites.
+
+Generate a shared secret with `bin2hex(random_bytes(32))`. In the Master Dashboard's ignored `config.local.php`, merge this into the returned configuration array:
+
+```php
+'ta_toolkit' => [
+    'token' => 'YOUR_64_CHARACTER_HEX_SECRET',
+    'viewer_email' => 'TYLERS_MASTER_DASHBOARD_EMAIL',
+],
+```
+
+In TA Toolkit's own private `config.php`, configure the SHA-256 hex digest of the same secret and the email of Tyler's active Toolkit user. These emails can differ between the two apps.
+
+```php
+'master_bridge' => [
+    'token_sha256' => 'SHA256_HEX_DIGEST_OF_THE_SECRET',
+    'viewer_email' => 'TYLERS_TA_TOOLKIT_EMAIL',
+],
+```
+
+The Toolkit can also read these two keys directly from the PHP array returned by its private `storage/master-bridge.local.php` file. That file overrides the bridge settings in the Toolkit's `config.php`.
+
+The Toolkit checks the configured user's existing permissions. The Master Dashboard caches the last successful view in Tyler's session for up to 45 seconds. **Refresh** fetches the source again. The bridge has no write actions and does not launch either app's social sync. Workspace settings, imports, exports, and edits open in the original TA Toolkit.

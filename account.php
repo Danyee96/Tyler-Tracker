@@ -5,7 +5,7 @@ $isC = $u['role'] === 'creator';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    if(in_array($_POST['act']??'', ['grok_save','grok_test','grok_remove'],true)) {
+    if(!personal_accounts_mode() && in_array($_POST['act']??'', ['grok_save','grok_test','grok_remove'],true)) {
         if($u['role']!=='superadmin'){http_response_code(403);exit('Only Super Admins can manage Tyler Hill AI settings.');}
         try {
             if($_POST['act']==='grok_save'){grok_account_settings($u,$_POST);flash('Tyler Hill AI settings saved. The assistant is '.(isset($_POST['grok_enabled'])?'enabled on this website.':'disabled.'));}
@@ -77,9 +77,10 @@ page_header('Account', 'account');
   </div>
 </div>
 <section class="panel sec"><div class="panel-h"><h3><?= icon('layers') ?>Social channels</h3></div>
-<?php if ($isC): ?><p>Connect your public profiles to track followers, subscribers, and growth automatically.</p><a class="btn primary" href="social.php">Manage my channels</a>
+<?php if (personal_accounts_mode()): ?><p>View Tyler Hill’s linked profiles and their latest public stats.</p><a class="btn" href="personal-accounts.php">Personal Accounts</a><?php if ($u['role'] === 'superadmin'): ?> <a class="btn" href="social-setup.php">Social sync setup</a><?php endif; ?>
+<?php elseif ($isC): ?><p>Connect your public profiles to track followers, subscribers, and growth automatically.</p><a class="btn primary" href="social.php">Manage my channels</a>
 <?php else: ?><p>Manage social channels from each creator’s tracker.</p><?php if ($u['role'] === 'superadmin'): ?><a class="btn" href="social-setup.php">Social sync setup</a><?php endif; ?><?php endif; ?></section>
-<?php if($u['role']==='superadmin'): ?>
+<?php if(!personal_accounts_mode() && $u['role']==='superadmin'): ?>
 <section class="panel sec" id="grok-settings"><div class="panel-h"><h3><?= icon('chat') ?>Tyler Hill AI assistant</h3></div>
 <p class="hint">Configure the assistant for everyone on this website. Admins can ask across creators; creators can only access their own data.</p>
 <p class="hint"><?= grok_effective_key()!==''?'API key configured. The saved key is never displayed.':'No API key configured yet.' ?></p>

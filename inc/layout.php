@@ -21,14 +21,47 @@ function page_header(string $title, string $active = '', bool $bare = false, ?st
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/app.css?v=<?= $v ?>">
+<?php if ($u && personal_accounts_mode()): ?><link rel="stylesheet" href="assets/personal-accounts.css?v=<?= $v ?>"><?php endif; ?>
 </head>
-<body data-chat-page="<?= basename($_SERVER['SCRIPT_NAME']??'')==='assistant.php'?'1':'0' ?>" data-assistant-user="<?= $u ? (int)$u['id'] : 0 ?>" class="<?= $bare ? 'bare' : ($u ? 'signed-in' : '') ?>">
+<body data-chat-page="<?= basename($_SERVER['SCRIPT_NAME']??'')==='assistant.php'?'1':'0' ?>" data-assistant-user="<?= $u ? (int)$u['id'] : 0 ?>" class="<?= $bare ? 'bare' : ($u ? 'signed-in' . (personal_accounts_mode() ? ' personal-shell' : '') : '') ?>">
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <?php if ($u): ?>
 <header class="nav">
   <div class="nav-in">
     <a class="brand" href="index.php"><img class="brand-logo" src="assets/tyler-hill-logo.png?v=<?= $v ?>" alt="<?= e($app) ?>" width="323" height="113"></a>
     <nav class="links" aria-label="Main navigation">
+      <?php if (personal_accounts_mode()): ?>
+        <details class="personal-menu" open>
+          <summary><?= icon('trend') ?><span>TH Socials</span></summary>
+          <div class="personal-menu-items">
+            <a href="<?= e(personal_accounts_link()) ?>" <?= $active === 'personal-overview' ? 'class="on" aria-current="page"' : '' ?>><?= icon('grid') ?><span>Overview</span></a>
+            <a href="personal-accounts.php?view=accounts" <?= $active === 'personal-accounts' ? 'class="on" aria-current="page"' : '' ?>><?= icon('users') ?><span>Accounts</span></a>
+            <a href="personal-trending.php" <?= $active === 'personal-trending' ? 'class="on" aria-current="page"' : '' ?>><?= icon('pulse') ?><span>Trending</span></a>
+          </div>
+        </details>
+        <?php if ($u['role'] === 'superadmin' || ta_toolkit_has_access($u)): ?>
+          <details class="personal-menu toolkit-menu" <?= str_starts_with($active, 'toolkit-') ? 'open' : '' ?>>
+            <summary><?= icon('layers') ?><span>TA Toolkit</span></summary>
+            <div class="personal-menu-items">
+              <?php foreach (TA_TOOLKIT_NAV as $item): ?>
+                <?php if (is_string($item)): ?>
+                  <?php ta_toolkit_nav_link($item, $active); ?>
+                <?php else: [$name, $glyph, $links] = $item; ?>
+                  <details class="toolkit-submenu" <?= isset($links[substr($active, strlen('toolkit-'))]) ? 'open' : '' ?>>
+                    <summary><?= icon($glyph) ?><span><?= e($name) ?></span></summary>
+                    <div class="toolkit-submenu-items">
+                      <?php foreach ($links as $key => $label) ta_toolkit_nav_link($key, $active, $label); ?>
+                    </div>
+                  </details>
+                <?php endif; ?>
+              <?php endforeach; ?>
+            </div>
+          </details>
+        <?php endif; ?>
+        <?php if ($u['role'] === 'superadmin'): ?>
+          <a class="personal-settings-link <?= $active === 'settings' ? 'on' : '' ?>" href="social-setup.php" <?= $active === 'settings' ? 'aria-current="page"' : '' ?>><?= icon('settings') ?><span>Settings</span></a>
+        <?php endif; ?>
+      <?php else: ?>
       <?php if (is_staff($u)): ?>
         <?php foreach (['dashboard' => ['Dashboard', 'grid'], 'creators' => ['All Creators', 'users'], 'activity' => ['Recent Activity', 'pulse']] as $navView => [$navLabel, $navIcon]):
             $params = $navView === 'dashboard' ? [] : ['view' => $navView];
@@ -45,6 +78,7 @@ function page_header(string $title, string $active = '', bool $bare = false, ?st
       <?php endif; ?>
 
       <?php if(assistant_local()):?><a href="assistant.php" class="<?= $active==='assistant'?'on':'' ?>" <?= $active==='assistant'?'aria-current="page"':'' ?>><?= icon('chat') ?><span>Chats</span></a><?php endif;?>
+      <?php endif; ?>
     </nav>
     <div class="me">
       <a class="me-link <?= $active === 'account' ? 'on' : '' ?>" href="account.php" aria-label="Your account" title="Your account" <?= $active === 'account' ? 'aria-current="page"' : '' ?>>
@@ -70,7 +104,7 @@ function page_footer(array $scripts = []): void
     $v = FL_VERSION;
     ?>
 </div></main>
-<?php if (assistant_local() && current_user()): $scripts[]='assistant-format.js';$scripts[]='assistant.js';$chatPage=basename($_SERVER['SCRIPT_NAME']??'')==='assistant.php'; ?>
+<?php if (!personal_accounts_mode() && assistant_local() && current_user()): $scripts[]='assistant-format.js';$scripts[]='assistant.js';$chatPage=basename($_SERVER['SCRIPT_NAME']??'')==='assistant.php'; ?>
 <?php if($chatPage):?><div class="assistant-workspace"><aside class="assistant-chat-sidebar"><div><h2>Your chats</h2><button class="btn sm" type="button" id="assistant-sidebar-new"><?= icon('plus') ?>New chat</button></div><label class="assistant-search"><span class="assistant-sr">Search chats</span><input type="search" id="assistant-search" placeholder="Search conversations…"></label><div id="assistant-chat-list"></div></aside><?php else: ?>
 <button type="button" class="assistant-launcher" id="assistant-toggle" aria-label="Open Tyler Hill AI" aria-expanded="false" aria-controls="assistant-window"><?= icon('chat') ?><span>Tyler Hill AI</span></button>
 <?php endif; ?>
