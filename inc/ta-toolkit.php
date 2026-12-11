@@ -5,7 +5,7 @@ const TA_TOOLKIT_URL = 'https://dashboard.thetatoolkit.com/';
 const TA_TOOLKIT_SECTIONS = [
     'company'=>['Company Overview','grid','company'],
     'social-overview'=>['Social Overview','grid','socials'],
-    'publishing'=>['Publishing','calendar','tracking'],
+    'publishing'=>['Social Tracking','calendar','tracking'],
     'published'=>['Published Feed','list','tracking'],
     'audience'=>['Audience','users','audience'],
     'reports'=>['Reports','trend','reports'],
@@ -14,17 +14,17 @@ const TA_TOOLKIT_SECTIONS = [
     'creator-tracking'=>['Creator Tracking','list','creator-tracking'],
     'team'=>['Team & Roles','users','team'],
     'platforms'=>['Platforms & Templates','layers','platforms'],
-    'activity'=>['Activity','pulse','activity'],
-    'tools'=>['Workspace Tools','settings','profile'],
+    'activity'=>['Activity log','pulse','activity'],
+    'tools'=>['Settings','settings','settings'],
 ];
 
 const TA_TOOLKIT_NAV = [
     'company',
     'customers',
-    ['Socials', 'trend', ['social-overview'=>'Overview', 'publishing'=>'Tracking', 'published'=>'Published Feed', 'audience'=>'Audience', 'reports'=>'Reports']],
+    ['Socials', 'trend', ['publishing'=>'Tracking', 'audience'=>'Audience']],
     ['Creators', 'users', ['creators'=>'Overview', 'creator-tracking'=>'Tracking']],
+    'tools',
     'activity',
-    ['Workspace', 'settings', ['team'=>'Team & Roles', 'platforms'=>'Platforms & Templates', 'tools'=>'Workspace Tools']],
 ];
 
 function ta_toolkit_nav_link(string $section, string $active, ?string $label = null): void

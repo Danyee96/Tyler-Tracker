@@ -16,6 +16,7 @@ $month = is_string($_GET['month'] ?? null) ? valid_month($_GET['month']) : null;
 $month ??= date('Y-m');
 $search = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 120) : '';
 $page = max(0, min(10000, filter_var($_GET['page'] ?? null, FILTER_VALIDATE_INT) ?: 0));
+$days = ($_GET['days'] ?? '') === '7' ? 7 : 30;
 $params = [];
 if ($isPeriod) $params['month'] = $month;
 if ($isSearchable && $search !== '') $params['q'] = $search;
@@ -34,9 +35,9 @@ if ($section !== 'tools' && ta_toolkit_has_access($user)) {
 
 page_header($label . ' · TA Toolkit', 'toolkit-' . $section);
 ?>
-<div class="personal toolkit-page">
+<div class="personal toolkit-page<?= $section === 'audience' ? ' toolkit-audience' : '' ?>">
   <header class="personal-heading">
-    <div><p class="toolkit-label">TA Toolkit</p><h1><?= e($label) ?></h1></div>
+    <div><p class="toolkit-label">TA Toolkit</p><h1><?= e($label) ?></h1><?php if ($section === 'audience'): ?><p>Follower and subscriber counts from connected profiles.</p><?php endif; ?></div>
     <div class="personal-heading-actions"><a class="btn primary" href="<?= e(ta_toolkit_original($original)) ?>" target="_blank" rel="noopener noreferrer">Open TA Toolkit <?= icon('external') ?></a></div>
   </header>
 
@@ -58,7 +59,7 @@ page_header($label . ' · TA Toolkit', 'toolkit-' . $section);
       <div class="personal-panel-heading"><h2>TA Toolkit connection</h2></div>
       <div class="personal-empty"><?= icon('layers') ?><strong><?= e($error ?? 'This Master Dashboard account is not linked to TA Toolkit.') ?></strong>
         <p>Use the original Toolkit while the read-only connection is being set up.</p>
-        <?php if ($error): ?><a class="btn sm" href="<?= e(ta_toolkit_href($section, $params + ['refresh'=>'1'])) ?>">Retry</a><?php endif; ?>
+        <?php if ($error): ?><a class="btn sm" href="<?= e(ta_toolkit_href($section, $params + ($section === 'audience' ? ['days'=>$days] : []) + ['refresh'=>'1'])) ?>">Retry</a><?php endif; ?>
       </div>
     </section>
   <?php else: ?>
@@ -74,10 +75,10 @@ page_header($label . ' · TA Toolkit', 'toolkit-' . $section);
       <div class="toolkit-updated">
         <?= icon('clock') ?> Last updated
         <time datetime="<?= e($payload['updated_at']) ?>"><?= e(date('M j, g:i A T', strtotime($payload['updated_at']))) ?></time>
-        <a class="btn sm" href="<?= e(ta_toolkit_href($section, $params + ['refresh'=>'1'])) ?>">Refresh</a>
+        <a class="btn sm" href="<?= e(ta_toolkit_href($section, $params + ($section === 'audience' ? ['days'=>$days] : []) + ['refresh'=>'1'])) ?>">Refresh</a>
       </div>
     </div>
-    <?php ta_toolkit_render($payload); ?>
+    <?php ta_toolkit_render($payload, $days); ?>
     <?php if ($isSearchable && ($page || ($payload['data'][$section === 'activity' ? 'activity.list' : 'customers.report']['more'] ?? false))): ?>
       <nav class="content-pages" aria-label="TA Toolkit pages">
         <?php if ($page > 0): ?><a class="btn sm" href="<?= e(ta_toolkit_href($section, ['page'=>$page-1] + $params)) ?>">Previous</a><?php endif; ?>

@@ -128,19 +128,97 @@ function ta_toolkit_publishing(array $data, array $platforms, array $team, strin
         fn($key, $day) => [is_array($day) ? ($day['date'] ?? $day['off_date'] ?? $key) : $key, is_array($day) ? ($day['reason'] ?? null) : $day], array_keys($days), array_values($days)));
 }
 
-function ta_toolkit_audience(array $data, array $platforms): void
+function ta_toolkit_audience_chart(array $points, string $color): void
 {
-    ta_toolkit_table('Connected profiles', ['Profile','Platform','Audience','Change','Posts','Views','Last synced'], array_map(
-        fn($account) => ['@' . $account['handle'], $account['label'], ta_toolkit_number($account['followers']),
-            ta_toolkit_number($account['growth'] ?? null), ta_toolkit_number($account['posts'] ?? null),
-            ta_toolkit_number($account['views'] ?? null), $account['last_synced'] ?? null], $data['socials.list']['accounts'] ?? []));
-    $history = [];
-    foreach (array_slice($data['metrics.get']['history'] ?? [], 0, 30) as $entry) {
-        foreach ($entry['values'] as $id => $value) {
-            $history[] = [$entry['date'], $platforms[$id] ?? '—', ta_toolkit_number($value), $entry['note']];
+    if (count($points) < 2) {
+        echo '<p class="toolkit-audience-muted">More snapshots are needed to chart this period.</p>';
+        return;
+    }
+    $first = array_key_first($points);
+    $last = array_key_last($points);
+    $minimum = min($points);
+    $span = max(1, max($points) - $minimum);
+    $start = strtotime($first);
+    $duration = max(1, strtotime($last) - $start);
+    $coordinates = [];
+    foreach ($points as $date => $count) {
+        $x = 5 + 630 * (strtotime($date) - $start) / $duration;
+        $y = 136 - 126 * ($count - $minimum) / $span;
+        $coordinates[] = sprintf('%.2F,%.2F', $x, $y);
+    }
+    $line = implode(' ', $coordinates);
+    $delta = $points[$last] - $points[$first];
+    ?>
+    <svg viewBox="0 0 640 146" preserveAspectRatio="none" class="toolkit-audience-chart" role="img"
+         aria-label="<?= e(date('M j', $start) . ' to ' . date('M j', strtotime($last)) . ', ' . ta_toolkit_number($delta) . ' change') ?>"
+         style="color:<?= e($color) ?>">
+      <polygon points="5,146 <?= e($line) ?> 635,146" fill="currentColor" opacity=".12"/>
+      <polyline points="<?= e($line) ?>" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="toolkit-audience-chart-labels"><time datetime="<?= e($first) ?>"><?= e(date('M j', $start)) ?></time><strong><?= $delta > 0 ? '+' : '' ?><?= e(ta_toolkit_number($delta)) ?> in period</strong><time datetime="<?= e($last) ?>"><?= e(date('M j', strtotime($last))) ?></time></div>
+    <?php
+}
+
+function ta_toolkit_audience(array $data, string $today, int $days): void
+{
+    $accounts = $data['socials.list']['accounts'] ?? [];
+    $known = array_filter($accounts, static fn($account) => isset($account['followers']));
+    $first = date('Y-m-d', strtotime($today . ' -' . ($days - 1) . ' days'));
+    $events = $profiles = $latest = $history = [];
+    foreach ($accounts as $account) {
+        $id = $account['id'];
+        foreach ($account['history'] ?? [] as $point) {
+            $date = $point['date'];
+            $count = $point['followers'];
+            $history[] = [$date, $account['label'], '@' . $account['handle'], ta_toolkit_number($count)];
+            if (isset($account['followers']) && $date <= $today) {
+                $events[$date][$id] = $count;
+                if ($date >= $first) $profiles[$id][$date] = $count;
+            }
         }
     }
-    ta_toolkit_table('Recent audience snapshots', ['Date','Platform','Audience','Notes'], $history);
+    $events[$first] ??= [];
+    ksort($events);
+    $combined = [];
+    foreach ($events as $date => $counts) {
+        $latest = array_replace($latest, $counts);
+        if ($known && $date >= $first && count($latest) === count($known)) $combined[$date] = array_sum($latest);
+    }
+    usort($history, static fn($a, $b) => strcmp($b[0], $a[0]) ?: strcmp($a[1], $b[1]));
+    ?>
+    <div class="toolkit-audience-row"><h2>Current audience</h2><a class="btn" href="<?= e(ta_toolkit_href('social-overview')) ?>">Connected profiles <?= icon('arrow') ?></a></div>
+    <section class="panel toolkit-audience-card toolkit-audience-hero">
+      <div class="toolkit-audience-row">
+        <div><p>Combined followers and subscribers</p><strong class="toolkit-audience-total"><?= e(ta_toolkit_number($known ? array_sum(array_column($known, 'followers')) : null)) ?></strong></div>
+        <nav class="toolkit-audience-range" aria-label="Audience trend range">
+        <?php foreach ([7, 30] as $range): ?><a class="btn sm" href="<?= e(ta_toolkit_href('audience', ['days'=>$range])) ?>" <?= $range === $days ? 'aria-current="true"' : '' ?>><?= $range ?>D</a><?php endforeach; ?>
+        </nav>
+      </div>
+      <p><?= count($known) ?> of <?= count($accounts) ?> connected profiles reporting · People may follow more than one platform.</p>
+      <?php ta_toolkit_audience_chart($combined, '#56e5d4'); ?>
+    </section>
+    <?php if ($accounts): ?>
+    <h2>Growth by profile</h2>
+    <div class="toolkit-audience-grid">
+      <?php foreach ($accounts as $account):
+          $points = $profiles[$account['id']] ?? [];
+          ksort($points);
+          $color = ['instagram'=>'#efa56b', 'x'=>'#76b6ff', 'youtube'=>'#ff7279'][$account['platform']] ?? '#56e5d4';
+          $title = !empty($account['name']) ? $account['name'] : '@' . $account['handle'];
+          $url = (string)($account['url'] ?? '');
+      ?>
+        <section class="panel toolkit-audience-card">
+          <div class="toolkit-audience-row"><span class="toolkit-audience-platform"><?= e($account['label']) ?></span><?php if (parse_url($url, PHP_URL_SCHEME) === 'https'): ?><a href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer">Public profile <?= icon('external') ?></a><?php endif; ?></div>
+          <h3><?= e($title) ?></h3>
+          <strong class="toolkit-audience-total"><?= e(ta_toolkit_number($account['followers'])) ?></strong>
+          <p><?= e($account['metric'] ?? 'Followers') ?></p>
+          <?php ta_toolkit_audience_chart($points, $color); ?>
+        </section>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+    <?php ta_toolkit_table('Snapshot history', ['Date','Platform','Profile','Followers / subscribers'], array_slice($history, 0, 60)); ?>
+    <?php
 }
 
 function ta_toolkit_reports(array $report, array $platforms, array $team): void
@@ -216,7 +294,7 @@ function ta_toolkit_workspace(array $data, array $platforms, array $platformRows
     }
 }
 
-function ta_toolkit_render(array $payload): void
+function ta_toolkit_render(array $payload, int $audienceDays = 30): void
 {
     $section = $payload['section'];
     $data = $payload['data'];
@@ -227,7 +305,7 @@ function ta_toolkit_render(array $payload): void
         'social-overview' => ta_toolkit_social_overview($data['socials.list']),
         'publishing' => ta_toolkit_publishing($data, $platforms, $team, $payload['today']),
         'published' => ta_toolkit_link_table('Published content', $data['socials.calendar']['items']),
-        'audience' => ta_toolkit_audience($data, $platforms),
+        'audience' => ta_toolkit_audience($data, $payload['today'], $audienceDays),
         'reports' => ta_toolkit_reports($data['reports.get'], $platforms, $team),
         'customers' => ta_toolkit_customers($data['customers.report']),
         'creators', 'creator-tracking' => ta_toolkit_creators($data['creators.list'], $section === 'creator-tracking'),
