@@ -352,12 +352,7 @@
   .fluence-creator-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 
-.toolkit-audience {
-  color: #edf4fa;
-  background: radial-gradient(ellipse at top right, #172333, #101721 70%);
-  padding: clamp(1rem, 3vw, 2.75rem);
-  border-radius: 20px;
-}
+.toolkit-audience { color: #edf4fa; }
 .toolkit-audience .personal-heading p,
 .toolkit-audience-card p,
 .toolkit-audience-muted { color: #acbbce; }
@@ -392,3 +387,54 @@
 .toolkit-audience-chart { display: block; width: 100%; height: 85px; margin-top: 1rem; }
 .toolkit-audience-hero .toolkit-audience-chart { height: clamp(120px, 17vw, 230px); }
 .toolkit-audience-chart-labels { color: #acbbce; font-size: .85rem; }
+
+.ta-toolkit-brand {
+  --workspace-accent: #56e5d4;
+  --workspace-bg: #101721;
+  --workspace-surface: #172231;
+  --workspace-raised: #1d2c3d;
+  --workspace-border: #304154;
+  --workspace-muted: #acbbce;
+  --module-highlight: #17293a;
+}
+.fluence-brand {
+  --workspace-accent: #9daaff;
+  --workspace-bg: #0d1017;
+  --workspace-surface: #131924;
+  --workspace-raised: #18202e;
+  --workspace-border: #303a53;
+  --workspace-muted: #9fadc4;
+  --module-highlight: #1b2043;
+}
+.toolkit-page:is(.ta-toolkit-brand, .fluence-brand) {
+  background: radial-gradient(ellipse at top right, var(--module-highlight), var(--workspace-bg) 70%);
+  border: 1px solid var(--workspace-border);
+  border-radius: 20px;
+  padding: clamp(1rem, 3vw, 2.75rem);
+}
+.module-wordmark {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: 1rem;
+  color: #eef2f8;
+  font-weight: 700;
+  line-height: 1;
+}
+.ta-wordmark span { text-transform: uppercase; letter-spacing: .2em; }
+.fluence-wordmark span { color: var(--workspace-muted); }
+.module-nav-mark { flex: none; object-fit: contain; }
+.toolkit-page:is(.ta-toolkit-brand, .fluence-brand) :is(.field, .btn) {
+  background: var(--workspace-raised);
+  border-color: var(--workspace-border);
+}
+.toolkit-page:is(.ta-toolkit-brand, .fluence-brand) .btn:is(.primary, [aria-current]) {
+  background: var(--workspace-accent);
+  border-color: var(--workspace-accent);
+  color: #0b1723;
+}
+.personal-shell .links :is(.ta-toolkit-brand, .fluence-brand) a.on {
+  background: color-mix(in srgb, var(--workspace-accent) 14%, transparent);
+  color: var(--workspace-accent);
+}
+.toolkit-page:is(.ta-toolkit-brand, .fluence-brand) .mtable thead th { color: var(--workspace-muted); }

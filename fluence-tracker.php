@@ -38,9 +38,9 @@ if ($section !== 'tools' && fluence_has_access($user)) {
 }
 page_header($label . ' · Fluence Tracker', 'fluence-' . $section);
 ?>
-<div class="personal toolkit-page">
+<div class="personal toolkit-page fluence-brand">
   <header class="personal-heading">
-    <div><p class="toolkit-label">Fluence Tracker</p><h1><?= e($label) ?></h1><?php if (!empty($payload['creator'])): ?><p><?= e($payload['creator']['name']) ?></p><?php endif; ?></div>
+    <div><div class="module-wordmark fluence-wordmark"><img src="assets/module-brands/fluence.svg?v=<?= FL_VERSION ?>" width="144" height="22" alt="Fluence"><span>Tracker</span></div><h1><?= e($label) ?></h1><?php if (!empty($payload['creator'])): ?><p><?= e($payload['creator']['name']) ?></p><?php endif; ?></div>
     <div class="personal-heading-actions"><a class="btn primary" href="<?= e(FLUENCE_TRACKER_URL . $original . ($sourceParams ? '?' . http_build_query($sourceParams) : '')) ?>" target="_blank" rel="noopener noreferrer">Open Fluence <?= icon('external') ?></a></div>
   </header>
 

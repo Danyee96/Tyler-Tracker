@@ -40,8 +40,8 @@ function page_header(string $title, string $active = '', bool $bare = false, ?st
           </div>
         </details>
         <?php if ($u['role'] === 'superadmin' || ta_toolkit_has_access($u)): ?>
-          <details class="personal-menu toolkit-menu" <?= str_starts_with($active, 'toolkit-') ? 'open' : '' ?>>
-            <summary><?= icon('layers') ?><span>TA Toolkit</span></summary>
+          <details class="personal-menu toolkit-menu ta-toolkit-brand" <?= str_starts_with($active, 'toolkit-') ? 'open' : '' ?>>
+            <summary><img class="module-nav-mark" src="assets/module-brands/ta-toolkit.svg?v=<?= $v ?>" width="22" height="13" alt=""><span>TA Toolkit</span></summary>
             <div class="personal-menu-items">
               <?php foreach (TA_TOOLKIT_NAV as $item): ?>
                 <?php if (is_string($item)): ?>
@@ -59,7 +59,7 @@ function page_header(string $title, string $active = '', bool $bare = false, ?st
           </details>
         <?php endif; ?>
         <?php if ($u['role'] === 'superadmin' || fluence_has_access($u)): ?>
-          <details class="personal-menu toolkit-menu fluence-menu" <?= str_starts_with($active, 'fluence-') ? 'open' : '' ?>>
+          <details class="personal-menu toolkit-menu fluence-menu fluence-brand" <?= str_starts_with($active, 'fluence-') ? 'open' : '' ?>>
             <summary><?= icon('layers') ?><span>Fluence Tracker</span></summary>
             <div class="personal-menu-items">
               <?php foreach (FLUENCE_NAV as [$name, $glyph, $links]): ?>

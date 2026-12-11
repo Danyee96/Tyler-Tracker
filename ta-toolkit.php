@@ -35,9 +35,9 @@ if ($section !== 'tools' && ta_toolkit_has_access($user)) {
 
 page_header($label . ' · TA Toolkit', 'toolkit-' . $section);
 ?>
-<div class="personal toolkit-page<?= $section === 'audience' ? ' toolkit-audience' : '' ?>">
+<div class="personal toolkit-page ta-toolkit-brand<?= $section === 'audience' ? ' toolkit-audience' : '' ?>">
   <header class="personal-heading">
-    <div><p class="toolkit-label">TA Toolkit</p><h1><?= e($label) ?></h1><?php if ($section === 'audience'): ?><p>Follower and subscriber counts from connected profiles.</p><?php endif; ?></div>
+    <div><div class="module-wordmark ta-wordmark"><img src="assets/module-brands/ta-toolkit.svg?v=<?= FL_VERSION ?>" width="64" height="37" alt="TA"><span>Toolkit</span></div><h1><?= e($label) ?></h1><?php if ($section === 'audience'): ?><p>Follower and subscriber counts from connected profiles.</p><?php endif; ?></div>
     <div class="personal-heading-actions"><a class="btn primary" href="<?= e(ta_toolkit_original($original)) ?>" target="_blank" rel="noopener noreferrer">Open TA Toolkit <?= icon('external') ?></a></div>
   </header>
 
