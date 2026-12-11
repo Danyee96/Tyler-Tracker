@@ -30,7 +30,7 @@ function page_header(string $title, string $active = '', bool $bare = false, ?st
   <div class="nav-in">
     <a class="brand" href="index.php"><img class="brand-logo" src="assets/tyler-hill-logo.png?v=<?= $v ?>" alt="<?= e($app) ?>" width="323" height="113"></a>
     <nav class="links" aria-label="Main navigation">
-      <?php if (personal_accounts_mode()): ?>
+      <?php if (personal_accounts_mode() && is_staff($u)): ?>
         <details class="personal-menu" open>
           <summary><?= icon('trend') ?><span>TH Socials</span></summary>
           <div class="personal-menu-items">
@@ -58,6 +58,55 @@ function page_header(string $title, string $active = '', bool $bare = false, ?st
             </div>
           </details>
         <?php endif; ?>
+        <?php if ($u['role'] === 'superadmin' || fluence_has_access($u)): ?>
+          <details class="personal-menu toolkit-menu fluence-menu" <?= str_starts_with($active, 'fluence-') ? 'open' : '' ?>>
+            <summary><?= icon('layers') ?><span>Fluence Tracker</span></summary>
+            <div class="personal-menu-items">
+              <?php foreach (FLUENCE_NAV as [$name, $glyph, $links]): ?>
+                <details class="toolkit-submenu" <?= str_starts_with($active, 'fluence-') && isset($links[substr($active, strlen('fluence-'))]) ? 'open' : '' ?>>
+                  <summary><?= icon($glyph) ?><span><?= e($name) ?></span></summary>
+                  <div class="toolkit-submenu-items">
+                    <?php foreach ($links as $key => $label):
+                        $params = [];
+                        if (str_starts_with($active, 'fluence-') && in_array($key, FLUENCE_CREATOR_SECTIONS, true)) {
+                            $id = filter_var($_GET['creator'] ?? null, FILTER_VALIDATE_INT);
+                            $month = is_string($_GET['month'] ?? null) ? valid_month($_GET['month']) : null;
+                            if ($id > 0) $params['creator'] = $id;
+                            if ($month) $params['month'] = $month;
+                        }
+                    ?>
+                      <a href="<?= e(fluence_href($key, $params)) ?>" <?= $active === 'fluence-' . $key ? 'class="on" aria-current="page"' : '' ?>><?= icon(FLUENCE_SECTIONS[$key][1]) ?><span><?= e($label) ?></span></a>
+                    <?php endforeach; ?>
+                  </div>
+                </details>
+              <?php endforeach; ?>
+            </div>
+          </details>
+        <?php endif; ?>
+        <details class="personal-menu creators-menu">
+          <summary><?= icon('users') ?><span>Creators</span></summary>
+          <div class="personal-menu-items">
+            <?php
+              $onboardingNav = [
+                  'index' => ['Overview', 'grid'],
+                  'creators' => ['Directory', 'users'],
+                  'invites' => ['Invite links', 'send'],
+              ];
+              if ($u['role'] === 'superadmin') {
+                  $onboardingNav += [
+                      'forms' => ['Forms', 'list'],
+                      'contracts' => ['Contracts', 'edit'],
+                      'terms' => ['Terms & Conditions', 'key'],
+                      'deals' => ['Deals & invoicing', 'dollar'],
+                      'settings' => ['Onboarding settings', 'settings'],
+                  ];
+              }
+              foreach ($onboardingNav as $path => [$label, $glyph]):
+            ?>
+              <a href="creator-onboarding/admin/<?= e($path) ?>.php"><?= icon($glyph) ?><span><?= e($label) ?></span></a>
+            <?php endforeach; ?>
+          </div>
+        </details>
         <?php if ($u['role'] === 'superadmin'): ?>
           <a class="personal-settings-link <?= $active === 'settings' ? 'on' : '' ?>" href="social-setup.php" <?= $active === 'settings' ? 'aria-current="page"' : '' ?>><?= icon('settings') ?><span>Settings</span></a>
         <?php endif; ?>
@@ -77,7 +126,7 @@ function page_header(string $title, string $active = '', bool $bare = false, ?st
         <a href="users.php" class="<?= $active === 'users' ? 'on' : '' ?>" <?= $active === 'users' ? 'aria-current="page"' : '' ?>><?= icon('users') ?><span>Users</span></a>
       <?php endif; ?>
 
-      <?php if(assistant_local()):?><a href="assistant.php" class="<?= $active==='assistant'?'on':'' ?>" <?= $active==='assistant'?'aria-current="page"':'' ?>><?= icon('chat') ?><span>Chats</span></a><?php endif;?>
+      <?php if(!personal_accounts_mode() && assistant_local()):?><a href="assistant.php" class="<?= $active==='assistant'?'on':'' ?>" <?= $active==='assistant'?'aria-current="page"':'' ?>><?= icon('chat') ?><span>Chats</span></a><?php endif;?>
       <?php endif; ?>
     </nav>
     <div class="me">

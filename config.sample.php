@@ -21,12 +21,15 @@ return [
 
     // Optional read-only link to the live TA Toolkit. Keep the real token in config.local.php.
     'ta_toolkit' => ['token' => '', 'viewer_email' => ''],
+    'fluence_tracker' => ['token' => '', 'viewer_email' => ''],
 
     // Super Admin account settings can store a private key and enable live access.
     'grok' => ['enabled'=>false, 'allow_remote'=>false, 'api_key'=>'', 'model'=>'grok-4.7'],
 
     // Open the Personal Accounts workspace. Set false to restore the client tracker.
     'personal_accounts_mode' => true,
+    // Show the bundled fictional creators in local demos only.
+    'creator_tracker_show_demo' => false,
 
     'app_name' => 'Tyler Hill Creator Tracker',
     'timezone' => 'Asia/Karachi',

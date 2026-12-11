@@ -1,7 +1,6 @@
 <?php
 defined('FL') or exit;
 
-const PERSONAL_ACCOUNT_OWNER = 'personal-accounts@tylerhill.invalid';
 const PERSONAL_PROFILES = [
     'youtube' => [
         'tylerhillstocks' => 'Tyler Hill Stocks',
@@ -21,12 +20,12 @@ function personal_accounts_mode(): bool
 
 function personal_accounts_owner(): int
 {
-    $findOwner = fn() => q('SELECT id, role, password_hash, is_active FROM users WHERE email=?', [PERSONAL_ACCOUNT_OWNER])->fetch();
+    $findOwner = fn() => q('SELECT id, role, password_hash, is_active FROM users WHERE email=?', [WORKSPACE_SOCIAL_OWNER])->fetch();
     $owner = $findOwner();
     if (!$owner) {
         try {
             q("INSERT INTO users (name,email,password_hash,role,is_active,created_at) VALUES (?,?,?,'creator',1,?)",
-                ['Tyler Hill Personal Accounts', PERSONAL_ACCOUNT_OWNER, '!', now()]);
+                ['Tyler Hill Personal Accounts', WORKSPACE_SOCIAL_OWNER, '!', now()]);
         } catch (PDOException $e) {
             if (!$findOwner()) throw $e;
         }
@@ -65,11 +64,12 @@ function personal_accounts_enforce_routes(): void
     $route = basename($_SERVER['SCRIPT_NAME'] ?? '');
     $public = ['index.php', 'login.php', 'logout.php', 'install.php'];
     if (in_array($route, $public, true)) return;
-    $allowed = ['personal-accounts.php', 'personal-trending.php', 'ta-toolkit.php', 'account.php', 'social-setup.php', 'social-status.php', 'social-refresh.php', 'social-content-status.php'];
+    $allowed = [
+        'personal-accounts.php', 'personal-trending.php', 'ta-toolkit.php', 'fluence-tracker.php', 'account.php', 'social-setup.php',
+        'social-status.php', 'social-refresh.php', 'social-content-status.php',
+    ];
     if (in_array($route, $allowed, true)) return;
-    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && in_array($route, ['dashboard.php','creator.php','users.php','planner.php','creator-edit.php','board-edit.php','social.php','assistant.php'], true)) {
-        redirect('index.php');
-    }
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && in_array($route, ['assistant.php', 'dashboard.php', 'creator.php', 'users.php', 'planner.php'], true)) redirect('index.php');
     http_response_code(404);
     exit;
 }

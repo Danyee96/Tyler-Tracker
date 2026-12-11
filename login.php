@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $row = $email ? q('SELECT id, password_hash, is_active, role FROM users WHERE email=?', [$email])->fetch() : null;
     if ($row && password_verify($pass, $row['password_hash'])) {
-        if ((int)$row['is_active'] !== 1 || (personal_accounts_mode() && !is_staff($row))) {
+        if ((int)$row['is_active'] !== 1 || !tracker_email_available($email, $row['role']) || (personal_accounts_mode() && !is_staff($row))) {
             $error = 'This account is disabled. Contact your Tyler Hill admin.';
         } else {
             session_regenerate_id(true);
@@ -26,6 +26,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 q('UPDATE users SET password_hash=? WHERE id=?', [password_hash($pass, PASSWORD_DEFAULT), $row['id']]);
             }
             q('UPDATE users SET last_login=? WHERE id=?', [now(), $row['id']]);
+            if (!empty($_SESSION['creator_onboarding_login'])) {
+                unset($_SESSION['creator_onboarding_login']);
+                redirect('creator-onboarding/admin/index.php');
+            }
             redirect('index.php');
         }
     } else {
@@ -43,7 +47,7 @@ page_header('Log in', '', true);
       <div>
         <?php if (personal_accounts_mode()): ?>
         <h2>Tyler Hill Dashboard</h2>
-        <p>Track audience growth across Tyler’s personal accounts.</p>
+        <p>Sign in to manage Tyler’s dashboards and creator onboarding.</p>
         <?php else: ?>
         <h2>From content to a real creator business.</h2>
         <ul class="auth-points">
@@ -58,7 +62,7 @@ page_header('Log in', '', true);
     <div class="auth-card">
       <p class="eyebrow"><?= personal_accounts_mode() ? 'Tyler Hill' : 'Creator Management' ?></p>
       <h1>Welcome back</h1>
-      <p class="auth-sub"><?= personal_accounts_mode() ? 'Log in to view Personal Accounts.' : 'Log in to see your roadmap and monthly progress.' ?></p>
+      <p class="auth-sub"><?= personal_accounts_mode() ? 'Log in to open your dashboard.' : 'Log in to see your roadmap and monthly progress.' ?></p>
       <?php if ($error): ?><div class="flash err"><?= icon('x') ?><span><?= e($error) ?></span></div><?php endif; ?>
       <form method="post" class="form">
         <?= csrf_field() ?>

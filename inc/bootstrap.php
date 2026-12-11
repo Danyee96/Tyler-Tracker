@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 define('FL', true);
-define('FL_VERSION', '3.59');
+define('FL_VERSION', '3.62');
 
 $cfgFile = __DIR__ . '/../config.php';
 if (!file_exists($cfgFile)) {
@@ -49,7 +49,9 @@ require __DIR__ . '/layout.php';
 require __DIR__ . '/social-layout.php';
 
 require __DIR__ . '/personal-accounts.php';
+require __DIR__ . '/master-bridge-client.php';
 require __DIR__ . '/ta-toolkit.php';
+require __DIR__ . '/fluence-tracker.php';
 
 ensure_schema();
 personal_accounts_enforce_routes();

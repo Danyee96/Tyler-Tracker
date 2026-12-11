@@ -76,26 +76,9 @@ function ta_toolkit_fetch(string $section, array $params, array $viewer): array
     $cacheKey = hash('sha256', $endpoint . '?' . $query . ':' . $viewer['id'] . ':' . $token);
     $cached = $_SESSION['ta_toolkit_cache'] ?? null;
     if (is_array($cached) && ($cached['key'] ?? '') === $cacheKey && ($cached['until'] ?? 0) >= time()) return $cached['payload'];
-    if (!function_exists('curl_init')) throw new RuntimeException('PHP cURL is required for the TA Toolkit connection.');
-
-    $body = '';
-    $request = curl_init($endpoint . '?' . $query);
-    curl_setopt_array($request, [
-        CURLOPT_CONNECTTIMEOUT=>3, CURLOPT_TIMEOUT=>8, CURLOPT_FOLLOWLOCATION=>false,
-        CURLOPT_PROTOCOLS=>str_starts_with($endpoint, 'https:') ? CURLPROTO_HTTPS : CURLPROTO_HTTP,
-        CURLOPT_HTTPHEADER=>['Accept: application/json', 'X-TA-Bridge-Token: ' . $token],
-        CURLOPT_WRITEFUNCTION=>static function ($handle, string $chunk) use (&$body): int {
-            if (strlen($body) + strlen($chunk) > 2_000_000) return 0;
-            $body .= $chunk;
-            return strlen($chunk);
-        },
-    ]);
-    $ok = curl_exec($request);
-    $status = curl_getinfo($request, CURLINFO_HTTP_CODE);
-    curl_close($request);
+    [$ok, $status, $decoded] = master_bridge_response($endpoint, $query, 'X-TA-Bridge-Token', $token);
     if ($status === 401 || $status === 403) throw new RuntimeException('TA Toolkit denied access to this section. Check the connection credential and Tyler’s Toolkit permissions.');
     if (!$ok || $status !== 200) throw new RuntimeException('TA Toolkit could not return data. Check that the bridge is deployed and enabled.');
-    $decoded = json_decode($body, true);
     $payload = $decoded['data'] ?? null;
     if (($decoded['ok'] ?? false) !== true || !is_array($payload) || ($payload['section'] ?? '') !== $section || !is_array($payload['data'] ?? null)) {
         throw new RuntimeException('TA Toolkit returned an unexpected response.');

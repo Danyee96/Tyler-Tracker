@@ -1,13 +1,47 @@
 <?php
 defined('FL') or exit;
 
+const WORKSPACE_SOCIAL_OWNER = 'personal-accounts@tylerhill.invalid';
+const CREATOR_DEMO_DOMAIN = '@tylertracker-demo.example';
+
+function creator_tracker_show_demo(): bool
+{
+    global $CONFIG;
+    return (bool)($CONFIG['creator_tracker_show_demo'] ?? !($CONFIG['personal_accounts_mode'] ?? true));
+}
+
+function tracker_email_available(string $email, string $role = 'creator'): bool
+{
+    $email = strtolower($email);
+    return $email !== WORKSPACE_SOCIAL_OWNER && ($role !== 'creator' || creator_tracker_show_demo() || !str_ends_with($email, CREATOR_DEMO_DOMAIN));
+}
+
+/** Apply the same exclusions to creator directories, exports, activity, and user management. */
+function tracker_email_scope(string $column = 'email', string $role = 'role'): array
+{
+    $sql = "LOWER($column) <> ?";
+    $params = [WORKSPACE_SOCIAL_OWNER];
+    if (!creator_tracker_show_demo()) {
+        $sql .= " AND ($role <> 'creator' OR LOWER($column) NOT LIKE ?)";
+        $params[] = '%' . CREATOR_DEMO_DOMAIN;
+    }
+    return [$sql, $params];
+}
+
+function tracker_account(int $id, ?string $role = null): ?array
+{
+    $user = q('SELECT id,name,email,role,is_active,handle,niche,channel_url,start_month FROM users WHERE id=?', [$id])->fetch();
+    if (!$user || ($role !== null && $user['role'] !== $role) || !tracker_email_available($user['email'], $user['role'])) return null;
+    return $user;
+}
+
 function current_user(): ?array
 {
     static $u = false;
     if ($u !== false) return $u;
     $u = null;
     if (!empty($_SESSION['uid'])) {
-        $row = q('SELECT id, name, email, role, is_active, handle, niche, channel_url, start_month FROM users WHERE id = ?', [$_SESSION['uid']])->fetch();
+        $row = tracker_account((int)$_SESSION['uid']);
         if (!empty($_SESSION['impersonation'])) {
             $actor = impersonation_actor();
             if (!$actor) {unset($_SESSION['uid'],$_SESSION['impersonation']);return null;}
@@ -29,8 +63,8 @@ function impersonation_actor(): ?array
 {
     $id=(int)($_SESSION['impersonation']['actor_id']??0);
     if (!$id) return null;
-    $row=q("SELECT id,name,email,role,is_active,handle,niche,channel_url,start_month FROM users WHERE id=? AND is_active=1 AND role IN ('superadmin','admin')",[$id])->fetch();
-    return $row?:null;
+    $row = tracker_account($id);
+    return $row && (int)$row['is_active'] === 1 && is_staff($row) ? $row : null;
 }
 
 /** Require a logged-in user, optionally limited to some roles. */
@@ -86,7 +120,7 @@ function csrf_check(): void
 
 function home_for(array $u): string
 {
-    if (personal_accounts_mode()) return is_staff($u) ? 'personal-accounts.php' : 'login.php';
+    if (personal_accounts_mode()) return 'personal-accounts.php';
     return $u['role'] === 'creator' ? 'creator.php' : 'dashboard.php';
 }
 

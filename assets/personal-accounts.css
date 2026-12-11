@@ -343,3 +343,11 @@
   .toolkit-menu[open] > .personal-menu-items { display: grid; grid-template-columns: minmax(0, 1fr); max-height: min(340px, 46dvh); }
   .toolkit-submenu-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.creator-tracker-menu { margin-top: 4px; }
+.tracker-dashboard-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+
+.fluence-creator-links a { min-width: 0; min-height: 44px; font-size: 12px; }
+@media (max-width: 620px) {
+  .fluence-creator-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

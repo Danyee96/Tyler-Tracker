@@ -245,3 +245,22 @@ In TA Toolkit's own private `config.php`, configure the SHA-256 hex digest of th
 The Toolkit can also read these two keys directly from the PHP array returned by its private `storage/master-bridge.local.php` file. That file overrides the bridge settings in the Toolkit's `config.php`.
 
 The Toolkit checks the configured user's existing permissions. The Master Dashboard caches the last successful view in Tyler's session for up to 45 seconds. **Refresh** fetches the source again. The bridge has no write actions and does not launch either app's social sync. Workspace settings, imports, exports, and edits open in the original TA Toolkit.
+
+## Fluence Tracker module
+
+The Fluence Tracker module connects to `https://fluencecore.com/master-bridge.php`. Use a separate 64-character hexadecimal connection token generated with `bin2hex(random_bytes(32))`.
+
+- In this app’s ignored `config.local.php`, set `fluence_tracker.token` to the token and `fluence_tracker.viewer_email` to the authorized Master Dashboard login.
+- In Fluence Tracker’s ignored `config.local.php`, set `master_bridge.token_sha256` to the SHA-256 hex digest of that token and `master_bridge.viewer_email` to the authorized, active Fluence staff login. The source account must be a Super Admin to display its Users page.
+
+Deploy both code changes, sign in to the Master Dashboard with the configured login, and check **Fluence Tracker → Dashboard → Overview**. **Refresh** requests current Fluence data. The two apps keep separate accounts and databases.
+
+## Creator onboarding
+
+In Master Dashboard mode, open **Creators → Overview**. The module uses the existing Master Dashboard login. Super Admins manage forms, terms, contracts and deals. Admins can create invitations and manage their assigned creators. Creators submit forms and sign contracts through shareable links.
+
+The first staff visit initializes a separate SQLite database. PHP needs PDO SQLite, mbstring and fileinfo, plus permission to create a private directory next to the app’s document root. Back up the resulting `creator-onboarding-private-*` directory to preserve the database, uploads and integration settings.
+
+Create or customize an intake form under **Creators → Forms**. If you require acceptance of your terms, add approved wording under **Terms & Conditions** and select that template in the form editor. Forms without a terms template ask creators to confirm their answers. Use **Invite links** for personalized, single-use links, or copy the reusable link from an active form. Draft an agreement under **Contracts**, then copy its signing link once the document is ready. Signed agreements have a printable copy with their signature and audit history.
+
+The onboarding database starts fresh. Existing Recast records and legacy tracker records stay in their original systems. Optional email and Discord notifications can be configured in the root `config.local.php` under `creator_onboarding` with `notify_email`, `mail_from` and `discord_webhook`. Optional public profile sync uses its own Apify settings under **Creators → Onboarding settings** and the CLI worker at `creator-onboarding/includes/sync-social.php`.
