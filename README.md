@@ -244,7 +244,7 @@ In TA Toolkit's own private `config.php`, configure the SHA-256 hex digest of th
 
 The Toolkit can also read these two keys directly from the PHP array returned by its private `storage/master-bridge.local.php` file. That file overrides the bridge settings in the Toolkit's `config.php`.
 
-The Toolkit checks the configured user's existing permissions. The Master Dashboard caches the last successful view in Tyler's session for up to 45 seconds. **Refresh** fetches the source again. The bridge has no write actions and does not launch either app's social sync. Workspace settings, imports, exports, and edits open in the original TA Toolkit.
+The Toolkit checks the configured user’s existing permissions. The embedded view loads TA Toolkit’s current interface, navigation and read-only data from the source site on each page load. Dashboard summary is an optional cached view. New read endpoints are approved in the Toolkit’s bridge allowlist. Workspace settings, imports, exports and edits open in the original TA Toolkit.
 
 ## Fluence Tracker module
 

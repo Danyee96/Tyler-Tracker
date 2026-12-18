@@ -12,6 +12,7 @@ const TA_TOOLKIT_SECTIONS = [
     'customers'=>['Customers','target','customers'],
     'creators'=>['Creator Overview','users','creator-overview'],
     'creator-tracking'=>['Creator Tracking','list','creator-tracking'],
+    'creator-prospecting'=>['Creator Prospecting','target','creator-prospecting'],
     'team'=>['Team & Roles','users','team'],
     'platforms'=>['Platforms & Templates','layers','platforms'],
     'activity'=>['Activity log','pulse','activity'],
@@ -21,8 +22,8 @@ const TA_TOOLKIT_SECTIONS = [
 const TA_TOOLKIT_NAV = [
     'company',
     'customers',
-    ['Socials', 'trend', ['publishing'=>'Tracking', 'audience'=>'Audience']],
-    ['Creators', 'users', ['creators'=>'Overview', 'creator-tracking'=>'Tracking']],
+    ['Socials', 'trend', ['social-overview'=>'Overview', 'publishing'=>'Tracking', 'audience'=>'Audience']],
+    ['Creators', 'users', ['creators'=>'Overview', 'creator-tracking'=>'Tracking', 'creator-prospecting'=>'Prospecting']],
     'tools',
     'activity',
 ];
@@ -61,6 +62,18 @@ function ta_toolkit_has_access(array $user): bool
     return is_staff($user) && is_string($email) && $email !== '' && strcasecmp($user['email'], $email) === 0;
 }
 
+function ta_toolkit_endpoint(): string
+{
+    $local = ta_toolkit_config()['local_url'] ?? '';
+    if (is_string($local) && preg_match('~\Ahttp://127\.0\.0\.1:[0-9]{1,5}/api\.php\z~', $local)) return $local;
+    return TA_TOOLKIT_URL . 'api.php';
+}
+
+function ta_toolkit_embed_url(string $page): string
+{
+    return substr(ta_toolkit_endpoint(), 0, -strlen('api.php')) . 'master-view.php#/' . rawurlencode($page);
+}
+
 function ta_toolkit_fetch(string $section, array $params, array $viewer): array
 {
     if (!ta_toolkit_has_access($viewer)) throw new RuntimeException('This module is restricted to the configured Master Dashboard account.');
@@ -69,9 +82,7 @@ function ta_toolkit_fetch(string $section, array $params, array $viewer): array
     if (!is_string($token) || !preg_match('/\A[a-f0-9]{64}\z/', $token)) {
         throw new RuntimeException('The TA Toolkit connection is not configured on this server.');
     }
-    $endpoint = TA_TOOLKIT_URL . 'api.php';
-    $local = $config['local_url'] ?? '';
-    if (is_string($local) && preg_match('~\Ahttp://127\.0\.0\.1:[0-9]{1,5}/api\.php\z~', $local)) $endpoint = $local;
+    $endpoint = ta_toolkit_endpoint();
     $query = http_build_query(['r'=>'master.read','section'=>$section] + $params);
     $cacheKey = hash('sha256', $endpoint . '?' . $query . ':' . $viewer['id'] . ':' . $token);
     $cached = $_SESSION['ta_toolkit_cache'] ?? null;

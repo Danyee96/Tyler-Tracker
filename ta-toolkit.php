@@ -10,6 +10,34 @@ if ($user['role'] !== 'superadmin' && !ta_toolkit_has_access($user)) {
 header('Cache-Control: private, no-store');
 $section = ta_toolkit_section($_GET['section'] ?? null);
 [$label, , $original] = TA_TOOLKIT_SECTIONS[$section];
+$sourcePage = $_GET['page'] ?? '';
+if (is_string($sourcePage) && preg_match('/^[a-z][a-z0-9-]{0,79}$/D', $sourcePage) && empty($_GET['classic'])) {
+    $original = $sourcePage;
+    $label = 'TA Toolkit';
+    foreach (TA_TOOLKIT_SECTIONS as $key => [$sourceLabel, , $sourceRoute]) {
+        if ($sourceRoute === $sourcePage) {
+            $section = $key;
+            $label = $sourceLabel;
+            break;
+        }
+    }
+}
+// The embedded source interface supplies its own current navigation and views.
+if (ta_toolkit_has_access($user) && $section !== 'tools' && empty($_GET['classic'])) {
+    page_header($label . ' · TA Toolkit', 'toolkit-' . $section);
+    $embedUrl = ta_toolkit_embed_url($original);
+    ?>
+    <div class="personal ta-toolkit-live">
+      <div class="ta-toolkit-live-bar">
+        <a class="btn sm" href="<?= e(ta_toolkit_original($original)) ?>" target="_blank" rel="noopener noreferrer">Open TA Toolkit <?= icon('external') ?></a>
+        <?php if (TA_TOOLKIT_SECTIONS[$section][2] === $original): ?><a class="btn sm" href="<?= e(ta_toolkit_href($section, ['classic'=>1])) ?>">Dashboard summary</a><?php endif; ?>
+      </div>
+      <iframe id="ta-toolkit-frame" title="Live TA Toolkit" data-src="<?= e($embedUrl) ?>" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+    </div>
+    <?php
+    page_footer(['ta-toolkit-live.js']);
+    exit;
+}
 $isPeriod = in_array($section, ['social-overview', 'publishing', 'published', 'reports', 'customers'], true);
 $isSearchable = in_array($section, ['customers', 'activity'], true);
 $month = is_string($_GET['month'] ?? null) ? valid_month($_GET['month']) : null;

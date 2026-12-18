@@ -2,7 +2,7 @@
 defined('FL') or exit;
 require_once __DIR__ . '/social-content.php';
 
-const SCHEMA_VERSION = 9;
+const SCHEMA_VERSION = 10;
 
 /** Full table definitions (safe to re-run: CREATE ... IF NOT EXISTS). */
 function schema_statements(bool $sqlite): array
@@ -24,6 +24,19 @@ function schema_statements(bool $sqlite): array
                 last_login TEXT NULL,
                 created_at TEXT NOT NULL
             )",
+            "CREATE TABLE IF NOT EXISTS notepad_notes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                title TEXT NOT NULL,
+                body TEXT NOT NULL,
+                checklist TEXT NOT NULL,
+                pinned INTEGER NOT NULL DEFAULT 0,
+                archived INTEGER NOT NULL DEFAULT 0,
+                revision INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )",
+            "CREATE INDEX IF NOT EXISTS idx_notepad_owner ON notepad_notes (user_id, archived, pinned, updated_at)",
             "CREATE TABLE IF NOT EXISTS creator_goals (
                 creator_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
                 target_revenue REAL NOT NULL DEFAULT 10000,
@@ -98,6 +111,20 @@ function schema_statements(bool $sqlite): array
             start_month CHAR(7) NULL,
             last_login DATETIME NULL,
             created_at DATETIME NOT NULL
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS notepad_notes (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            user_id INT UNSIGNED NOT NULL,
+            title VARCHAR(200) NOT NULL,
+            body MEDIUMTEXT NOT NULL,
+            checklist MEDIUMTEXT NOT NULL,
+            pinned TINYINT(1) NOT NULL DEFAULT 0,
+            archived TINYINT(1) NOT NULL DEFAULT 0,
+            revision INT UNSIGNED NOT NULL DEFAULT 1,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            INDEX idx_notepad_owner (user_id, archived, pinned, updated_at),
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) $e",
         "CREATE TABLE IF NOT EXISTS creator_goals (
             creator_id INT UNSIGNED NOT NULL PRIMARY KEY,

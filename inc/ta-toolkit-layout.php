@@ -308,6 +308,9 @@ function ta_toolkit_render(array $payload, int $audienceDays = 30): void
         'audience' => ta_toolkit_audience($data, $payload['today'], $audienceDays),
         'reports' => ta_toolkit_reports($data['reports.get'], $platforms, $team),
         'customers' => ta_toolkit_customers($data['customers.report']),
+        'creator-prospecting' => ta_toolkit_table('Creator prospects', ['Creator','Stage','Market','Subscribers'], array_map(
+            fn($row) => [$row['name'], $row['stage'], $row['details']['market'] ?? '—', ta_toolkit_number($row['details']['subs'] ?? null)],
+            $data['creators.prospects']['prospects'] ?? [])),
         'creators', 'creator-tracking' => ta_toolkit_creators($data['creators.list'], $section === 'creator-tracking'),
         default => ta_toolkit_workspace($data, $platforms, $payload['platforms'], $section),
     };

@@ -65,7 +65,7 @@ function personal_accounts_enforce_routes(): void
     $public = ['index.php', 'login.php', 'logout.php', 'install.php'];
     if (in_array($route, $public, true)) return;
     $allowed = [
-        'personal-accounts.php', 'personal-trending.php', 'ta-toolkit.php', 'fluence-tracker.php', 'account.php', 'social-setup.php',
+        'personal-accounts.php', 'personal-trending.php', 'notepad.php', 'ta-toolkit.php', 'ta-toolkit-api.php', 'fluence-tracker.php', 'account.php', 'social-setup.php',
         'social-status.php', 'social-refresh.php', 'social-content-status.php',
     ];
     if (in_array($route, $allowed, true)) return;

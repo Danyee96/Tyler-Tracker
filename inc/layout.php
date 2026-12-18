@@ -42,7 +42,7 @@ function page_header(string $title, string $active = '', bool $bare = false, ?st
         <?php if ($u['role'] === 'superadmin' || ta_toolkit_has_access($u)): ?>
           <details class="personal-menu toolkit-menu ta-toolkit-brand" <?= str_starts_with($active, 'toolkit-') ? 'open' : '' ?>>
             <summary><img class="module-nav-mark" src="assets/module-brands/ta-toolkit.svg?v=<?= $v ?>" width="22" height="13" alt=""><span>TA Toolkit</span></summary>
-            <div class="personal-menu-items">
+            <div class="personal-menu-items" id="ta-live-navigation">
               <?php foreach (TA_TOOLKIT_NAV as $item): ?>
                 <?php if (is_string($item)): ?>
                   <?php ta_toolkit_nav_link($item, $active); ?>
@@ -107,6 +107,7 @@ function page_header(string $title, string $active = '', bool $bare = false, ?st
             <?php endforeach; ?>
           </div>
         </details>
+        <a href="notepad.php" <?= $active === 'notepad' ? 'class="on" aria-current="page"' : '' ?>><?= icon('edit') ?><span>Notepad</span></a>
         <?php if ($u['role'] === 'superadmin'): ?>
           <a class="personal-settings-link <?= $active === 'settings' ? 'on' : '' ?>" href="social-setup.php" <?= $active === 'settings' ? 'aria-current="page"' : '' ?>><?= icon('settings') ?><span>Settings</span></a>
         <?php endif; ?>
